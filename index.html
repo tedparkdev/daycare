@@ -100,16 +100,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #joy.active{opacity:1}
 #joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--panel);box-shadow:var(--shadow)}
 .joy-hint{position:absolute;left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 166px);font-size:.8rem;color:#20365c;background:rgba(255,255,255,.85);padding:5px 11px;border-radius:999px;pointer-events:none}
-@media (pointer:coarse){
-  body.playing #joyZone{display:block}
-  body.playing #hint,
-  #joyZone .joy-hint{display:none}
-}
+@media (pointer:coarse){ body.playing #joyZone{display:block} body.playing #hint{display:none} }
 #hint{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10;display:none;background:var(--panel);color:var(--muted);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);font-size:.86rem;line-height:1.55;max-width:300px}
-body.playing #hint{display:block}
-@media (pointer:coarse){
-  body.playing #hint{display:none!important}
-}
+@media (hover:hover) and (pointer:fine){ body.playing #hint{display:block} }
+body.touch #hint{display:none!important}
+body.touch.playing #joyZone{display:block}
 
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:11;width:min(92vw,380px);background:var(--panel);color:var(--panel-ink);border-radius:20px;padding:12px 16px;box-shadow:var(--shadow);font-size:.95rem;line-height:1.5;display:none;text-align:center}
 #toast.on{display:block}
@@ -358,7 +353,8 @@ $('#soundBtn').onclick=()=>{ soundOn=!soundOn; $('#soundBtn').textContent=soundO
 /* ================= 3D 기본 ================= */
 const canvas=$('#world');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const COARSE=!!((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window)||navigator.maxTouchPoints>0);
+if(COARSE) document.body.classList.add('touch');
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,COARSE?1.6:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -492,13 +488,13 @@ function buildRooftop(){ const g=roof, y=ROOFY, WALL='#fff3d6', H=1.8;
 
   // 지우네 집: x -9.6~2.4, z -15.6~-8.2 / 뒤쪽 엄마 아빠 방·지우 방, 앞쪽 거실
   rFloor(g,-9.6,2.4,-11.8,-8.2,'#e8cfa4'); rFloor(g,-9.6,-4.6,-15.6,-11.8,'#f1dcc0'); rFloor(g,-4.6,2.4,-15.6,-11.8,'#ffe9c7');
-  rWall(g,'x',-15.6,-9.6,2.4,[],H,WALL); rWall(g,'z',-9.6,-15.6,-8.2,[],H,WALL); rWall(g,'z',2.4,-15.6,-8.2,[],H,WALL);
-  rWall(g,'x',-8.2,-9.6,2.4,[[-1.9,-.7]],H,WALL);
+  rWall(g,'x',-15.6,-9.6,2.4,[],H,WALL); rWall(g,'z',-9.6,-15.6,-8.2,[],H,WALL); rWall(g,'z',2.4,-15.6,-8.2,[[-10.6,-9.4]],H,WALL);
+  rWall(g,'x',-8.2,-9.6,2.4,[],H,WALL);
   rWall(g,'x',-11.8,-9.6,2.4,[[-7.6,-6.6],[-1.2,-.2]],H,WALL); rWall(g,'z',-4.6,-15.6,-11.8,[],H,WALL);
-  [-8.2,-5.2,1.2].forEach(x=>{ add(g,B(1.2,.8,.06),'#9fdcff',x,y+1.15,-8.12,{cast:false}); add(g,B(1.3,.06,.1),'#c98a52',x,y+.72,-8.08,{cast:false}); });
-  add(g,B(1.3,.04,1),'#7a8b6e',-1.3,y+.02,-7.6,{cast:false});
-  const hs=labelSprite('🏠 지우네 집',.7,'#ff7f32','#ffffff'); hs.position.set(-3.6,y+3.4,-8.2); g.add(hs);
-  spots.push({f:ROOF,x:-1.3,z:-7.4,r:1,ymax:y+.6,title:'지우네 집',text:'옥상에 있는 지우네 집이에요. 지붕이 없어서 하늘이 보여요 ☀️',btn:'똑똑! 들어가기',act:()=>{ say(player.obj,'똑똑! 지우네 집 놀러 왔어요~',2.4); sfx.bell(); setTimeout(()=>say(staff.mom,'어서 와요~ 들어와요! 😊',2.4),700); }});
+  [-8.2,-5.2,-1.3,1.2].forEach(x=>{ add(g,B(1.2,.8,.06),'#9fdcff',x,y+1.15,-8.12,{cast:false}); add(g,B(1.3,.06,.1),'#c98a52',x,y+.72,-8.08,{cast:false}); });
+  add(g,B(1,.04,1.3),'#7a8b6e',2.95,y+.02,-10.0,{cast:false}); add(g,B(.08,2,.08),'#c98a52',2.4,y+1,-10.65); add(g,B(.08,2,.08),'#c98a52',2.4,y+1,-9.35); add(g,B(.12,.12,1.4),'#c98a52',2.4,y+2,-10);
+  const hs=labelSprite('🏠 지우네 집 · 문 →',.6,'#ff7f32','#ffffff'); hs.position.set(-3.6,y+3.4,-8.2); const ds=labelSprite('🚪 현관',.42,'#ffffff','#20365c'); ds.position.set(2.6,y+2.5,-10); g.add(ds); g.add(hs);
+  spots.push({f:ROOF,x:3.15,z:-10.0,r:.9,ymax:y+.6,title:'지우네 집',text:'옥상에 있는 지우네 집이에요. 지붕이 없어서 하늘이 보여요 ☀️',btn:'똑똑! 들어가기',act:()=>{ say(player.obj,'똑똑! 지우네 집 놀러 왔어요~',2.4); sfx.bell(); setTimeout(()=>say(staff.mom,'어서 와요~ 들어와요! 😊',2.4),700); }});
   // 거실: TV, 소파, 탁자
   rLabel(g,'거실',-3.6,-10.0,2.2);
   add(g,B(.5,.55,2.2),'#8b5a35',-9.3,y+.28,-10.0); solidB(ROOF,-9.6,-9.0,-11.1,-8.9);
@@ -548,27 +544,30 @@ function buildRooftop(){ const g=roof, y=ROOFY, WALL='#fff3d6', H=1.8;
   add(g,B(1,.7,.55),'#ffffff',-1.2,y+.35,-15.25); add(g,B(.45,.45,.45),'#ff9ec7',-1.2,y+.23,-14.6); solidB(ROOF,-1.7,-.7,-15.6,-14.95);
   add(g,B(.7,.5,.5),'#9fd0ff',1.6,y+.25,-12.3); solidB(ROOF,1.25,1.95,-12.55,-12.05);
 
-  // 나무집 2채
-  const TH=[{cx:4.4,cz:-14.4,ladder:{sx:4.4,sz:-12.55,tx:4.4,tz:-13.5}},{cx:8.4,cz:-9.6,ladder:{sx:6.55,sz:-9.6,tx:7.6,tz:-9.6}}], top=y+2.4;
-  TH.forEach((t,i)=>{ const x0=t.cx-1.2,x1=t.cx+1.2,z0=t.cz-1.2,z1=t.cz+1.2;
+  // 나무집 2채 (나무집 1: 오두막이 북쪽, 사다리 남쪽 / 나무집 2: 오두막이 남쪽, 사다리 서쪽)
+  const TH=[{cx:4.4,cz:-14.4,hut:'n',ladder:{sx:4.4,sz:-12.55,tx:4.4,tz:-13.6,side:'s'},view:[4.4,-13.7]},
+            {cx:8.4,cz:-9.6,hut:'s',ladder:{sx:6.55,sz:-9.6,tx:7.6,tz:-9.9,side:'w'},view:[8.4,-10.3]}], top=y+2.4;
+  TH.forEach((t,i)=>{ const x0=t.cx-1.2,x1=t.cx+1.2,z0=t.cz-1.2,z1=t.cz+1.2, col=i?'#ffd0e1':'#cfe6ff';
     add(g,new THREE.CylinderGeometry(.32,.45,2.4,12),'#8b5a35',t.cx,y+1.2,t.cz); solidC(ROOF,t.cx,t.cz,.45);
     [[x0+.15,z0+.15],[x1-.15,z0+.15],[x0+.15,z1-.15],[x1-.15,z1-.15]].forEach(([x,z])=>add(g,B(.12,2.4,.12),'#a0703f',x,y+1.2,z));
     add(g,B(2.4,.16,2.4),'#c98a52',t.cx,top-.08,t.cz);
-    add(g,B(2.2,1.1,.1),i?'#ffd0e1':'#cfe6ff',t.cx,top+.55,z0+.1); add(g,B(.1,1.1,1),i?'#ffd0e1':'#cfe6ff',x0+.1,top+.55,z0+.6); add(g,B(.1,1.1,1),i?'#ffd0e1':'#cfe6ff',x1-.1,top+.55,z0+.6);
-    const rs=new THREE.Shape(); rs.moveTo(-1.3,0); rs.lineTo(1.3,0); rs.lineTo(0,.8); rs.closePath(); const rg=new THREE.ExtrudeGeometry(rs,{depth:1.3,bevelEnabled:false});
-    add(g,rg,i?'#ff7f32':'#3fbf7f',t.cx,top+1.1,z0-.05);
-    [[x0+.3,z0-.3,1.3],[x1-.2,z0-.1,1.1],[t.cx,z0-.5,1.2]].forEach(([x,z,r],j)=>add(g,new THREE.SphereGeometry(r,14,10),j%2?'#4d8d44':'#3f7b3a',x,top+2.3,z));
-    for(let k=0;k<6;k++) add(g,B(.05,.5,.05),'#8b5a35',x0+.2+k*.4,top+.25,z1-.05,{cast:false});
+    const hz=t.hut==='n'?z0:z1, sg=t.hut==='n'?1:-1;
+    add(g,B(2.2,1.1,.1),col,t.cx,top+.55,hz+.1*sg); add(g,B(.1,1.1,1),col,x0+.1,top+.55,hz+.6*sg); add(g,B(.1,1.1,1),col,x1-.1,top+.55,hz+.6*sg);
+    const rs=new THREE.Shape(); rs.moveTo(-1.3,0); rs.lineTo(1.3,0); rs.lineTo(0,.8); rs.closePath(); const rg=new THREE.ExtrudeGeometry(rs,{depth:1.3,bevelEnabled:false}); rg.translate(0,0,t.hut==='n'?0:-1.3);
+    add(g,rg,i?'#ff7f32':'#3fbf7f',t.cx,top+1.1,hz-.05*sg);
+    [[x0+.3,hz-.3*sg,1.3],[x1-.2,hz-.1*sg,1.1],[t.cx,hz-.5*sg,1.2]].forEach(([x,z,r],j)=>add(g,new THREE.SphereGeometry(r,14,10),j%2?'#4d8d44':'#3f7b3a',x,top+2.3,z));
     roofSurf.push({x0,x1,z0,z1,top});
     rLabel(g,i?'🌳 나무집 2':'🌳 나무집 1',t.cx,t.cz,4.6,'#d9f7d2');
-    const L=t.ladder; for(let k=0;k<6;k++){ const yy=y+.3+k*.38; if(i===0) add(g,B(.6,.05,.05),'#ffd84d',t.cx,yy,z1+.05); else add(g,B(.05,.05,.6),'#ffd84d',x0-.05,yy,t.cz); }
+    const L=t.ladder; for(let k=0;k<6;k++){ const yy=y+.3+k*.38; if(L.side==='s') add(g,B(.6,.05,.05),'#ffd84d',t.cx,yy,z1+.05); else add(g,B(.05,.05,.6),'#ffd84d',x0-.05,yy,t.cz-.3); }
     spots.push({f:ROOF,x:L.sx,z:L.sz,r:.7,ymax:y+.6,title:i?'나무집 2':'나무집 1',text:'사다리로 나무집에 올라가요! 징검다리로 다른 나무집에 갈 수 있어요.',icon:'🪜',btn:'나무집 올라가기',act:()=>startMode('climb',{x:L.tx,y:top,z:L.tz})});
-    spots.push({f:ROOF,x:t.cx,z:z0+1.3,r:.8,ymin:top-.2,title:i?'나무집 2':'나무집 1',text:'높은 나무집이에요! 징검다리를 건너 볼까요? 떨어지면 다시 사다리로 올라와요.',icon:'🔭',btn:'경치 구경하기',act:()=>{ say(player.obj,i?'저 멀리 운동장이 보여요! 🌳':'와~ 동네가 다 보여요! 🏙️',2.4); sfx.magic(); }}); });
-  // 징검다리 (나무집 1 → 나무집 2)
-  [[6.15,-14.4],[6.95,-14.15],[7.65,-13.65],[8.15,-12.95],[8.42,-12.2],[8.45,-11.4]].forEach(([x,z],i)=>{
-    add(g,new THREE.CylinderGeometry(.34,.36,.16,16),i%2?'#9e9a90':'#b5b0a6',x,top-.08,z); add(g,new THREE.CylinderGeometry(.05,.05,2.3,6),'#8b5a35',x,y+1.15,z,{cast:false});
-    roofSurf.push({x,z,r:.38,top}); });
-  rLabel(g,'징검다리',7.6,-13.2,3.3,'#ffffff');
+    spots.push({f:ROOF,x:t.view[0],z:t.view[1],r:.8,ymin:top-.2,title:i?'나무집 2':'나무집 1',text:'높은 나무집이에요! 넓은 징검다리를 건너 다른 나무집에 가 봐요.',icon:'🔭',btn:'경치 구경하기',act:()=>{ say(player.obj,i?'저 멀리 운동장이 보여요! 🌳':'와~ 동네가 다 보여요! 🏙️',2.4); sfx.magic(); }}); });
+  // 징검다리 (나무집 1 동쪽 → 나무집 2 북쪽): 넓고 촘촘한 돌, 밟는 범위는 보이는 돌보다 조금 더 넓게
+  const stones=[[6.2,-14.0],[7.0,-13.75],[7.7,-13.25],[8.2,-12.55],[8.4,-11.75],[8.4,-11.0]];
+  stones.forEach(([x,z],i)=>{
+    add(g,new THREE.CylinderGeometry(.58,.62,.18,20),i%2?'#9e9a90':'#b5b0a6',x,top-.09,z); add(g,new THREE.CylinderGeometry(.06,.06,2.3,6),'#8b5a35',x,y+1.15,z,{cast:false});
+    roofSurf.push({x,z,r:.72,top}); });
+  for(let i=0;i<stones.length-1;i++){ const [ax,az]=stones[i],[bx,bz]=stones[i+1]; roofSurf.push({x:(ax+bx)/2,z:(az+bz)/2,r:.5,top}); }
+  rLabel(g,'징검다리',7.6,-13.0,3.3,'#ffffff');
 }
 
 function buildRoof(){
